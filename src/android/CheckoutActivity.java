@@ -49,7 +49,17 @@ public class CheckoutActivity extends AppCompatActivity {
             PaymentSheet.Address billingAddress = new PaymentSheet.Address(billingCity, billingCountry, billingLine1, billingLine2, billingPostalCode, billingState);
             PaymentSheet.BillingDetails billingDetails = new PaymentSheet.BillingDetails(billingAddress, billingEmail, billingName, billingPhone);
             PaymentSheet.CustomerConfiguration customerConfig = new PaymentSheet.CustomerConfiguration(customerId, ephemeralKey);
-            PaymentSheet.GooglePayConfiguration googlePayConfig = mobilePayEnabled ? new PaymentSheet.GooglePayConfiguration(PaymentSheet.GooglePayConfiguration.Environment.Production, appleMerchantCountryCode) : null;
+            // Google Pay's own "Environment.Production" requires the app to
+            // be registered/approved in the Google Pay Business Console -
+            // using it with a Stripe test-mode key fails with
+            // "This merchant is having trouble accepting your payment"
+            // (OR_BIBED_11). Derive the environment from the publishable key
+            // instead of hardcoding Production, so debug/sandbox builds work
+            // without needing separate Google Pay registration.
+            PaymentSheet.GooglePayConfiguration.Environment googlePayEnvironment = publishableKey.startsWith("pk_test_")
+                    ? PaymentSheet.GooglePayConfiguration.Environment.Test
+                    : PaymentSheet.GooglePayConfiguration.Environment.Production;
+            PaymentSheet.GooglePayConfiguration googlePayConfig = mobilePayEnabled ? new PaymentSheet.GooglePayConfiguration(googlePayEnvironment, appleMerchantCountryCode) : null;
             // Use the Java-friendly Builder rather than the positional
             // constructor: PaymentSheet.Configuration is a Kotlin data class
             // and its constructor's parameter order/types shift across
