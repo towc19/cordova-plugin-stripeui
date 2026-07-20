@@ -4,20 +4,15 @@ import StripePaymentSheet
 @objc(StripeUIPlugin) class StripeUIPlugin : CDVPlugin {
     var paymentSheet: PaymentSheet?
 
-    override func pluginInitialize() {
-        super.pluginInitialize()
-        // Forward URL callbacks from the app delegate (posted when iOS
-        // reopens the app via the custom scheme below) to the Stripe SDK so
-        // it can complete redirect-based payment methods, e.g. Pay by Bank.
-        NotificationCenter.default.addObserver(
-            self,
-            selector: #selector(handleOpenURL(_:)),
-            name: NSNotification.Name("CDVPluginHandleOpenURLNotification"),
-            object: nil
-        )
-    }
-
-    @objc func handleOpenURL(_ notification: Notification) {
+    // CDVPlugin already declares handleOpenURL(_:) as an overridable
+    // lifecycle hook - Cordova's iOS runtime automatically invokes it on
+    // every plugin instance when the app is reopened via a URL, so no
+    // manual NotificationCenter subscription is needed (an earlier version
+    // of this method tried to self-subscribe, which collided with the
+    // framework's own method and failed to compile). Forward the callback
+    // to the Stripe SDK so it can complete redirect-based payment methods,
+    // e.g. Pay by Bank.
+    override func handleOpenURL(_ notification: Notification) {
         guard let url = notification.object as? URL else { return }
         StripeAPI.handleURLCallback(with: url)
     }
