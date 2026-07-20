@@ -5,6 +5,13 @@
   <js-module name="StripeUIPlugin" src="www/StripeUIPlugin.js">
     <clobbers target="StripeUIPlugin"/>
   </js-module>
+  <!--
+    Custom URL scheme used by iOS PaymentSheet to return to the app after a
+    customer authenticates a redirect-based payment method (e.g. Pay by Bank).
+    Required for PaymentSheet to offer those methods at all - see
+    https://docs.stripe.com/payments/accept-a-payment?platform=ios
+  -->
+  <preference name="STRIPE_URL_SCHEME" default="stripecheckout" />
   <platform name="android">
     <config-file parent="/*" target="res/xml/config.xml">
       <feature name="StripeUIPlugin">
@@ -29,6 +36,20 @@
         <param name="ios-package" value="StripeUIPlugin"/>
       </feature>
     </config-file>
+    <config-file target="*-Info.plist" parent="CFBundleURLTypes">
+      <array>
+        <dict>
+          <key>CFBundleTypeRole</key>
+          <string>Editor</string>
+          <key>CFBundleURLName</key>
+          <string>com.stripe.stripeuiplugin</string>
+          <key>CFBundleURLSchemes</key>
+          <array>
+            <string>$STRIPE_URL_SCHEME</string>
+          </array>
+        </dict>
+      </array>
+    </config-file>
     <source-file src="src/ios/StripeUIPlugin.swift" />
     <dependency id="cordova-plugin-add-swift-support" version="2.0.2"/>
     <podspec>
@@ -36,7 +57,7 @@
         <source url="https://cdn.cocoapods.org/"/>
       </config>
       <pods use-frameworks="true">
-        <pod name="StripePaymentSheet" spec="~> 23"/>
+        <pod name="StripePaymentSheet" spec="~> 25.11"/>
       </pods>
     </podspec>
   </platform>
