@@ -35,6 +35,16 @@
       <feature name="StripeUIPlugin">
         <param name="ios-package" value="StripeUIPlugin"/>
       </feature>
+      <!--
+        STRIPE_URL_SCHEME above is only a build-time plugin variable used for
+        $STRIPE_URL_SCHEME substitution in <config-file> blocks (e.g. the
+        Info.plist entry below) - declaring it does NOT add a runtime
+        <preference> to the app's own config.xml. StripeUIPlugin.swift reads
+        it at runtime via commandDelegate.settings, which only sees actual
+        <preference> elements in config.xml, so it has to be written out
+        explicitly here too.
+      -->
+      <preference name="STRIPE_URL_SCHEME" value="$STRIPE_URL_SCHEME" />
     </config-file>
     <config-file target="*-Info.plist" parent="CFBundleURLTypes">
       <array>
