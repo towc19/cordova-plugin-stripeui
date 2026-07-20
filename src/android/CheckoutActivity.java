@@ -50,7 +50,18 @@ public class CheckoutActivity extends AppCompatActivity {
             PaymentSheet.BillingDetails billingDetails = new PaymentSheet.BillingDetails(billingAddress, billingEmail, billingName, billingPhone);
             PaymentSheet.CustomerConfiguration customerConfig = new PaymentSheet.CustomerConfiguration(customerId, ephemeralKey);
             PaymentSheet.GooglePayConfiguration googlePayConfig = mobilePayEnabled ? new PaymentSheet.GooglePayConfiguration(PaymentSheet.GooglePayConfiguration.Environment.Production, appleMerchantCountryCode) : null;
-            PaymentSheet.Configuration configuration = new PaymentSheet.Configuration(companyName, customerConfig, googlePayConfig, null, billingDetails);
+            // Use the Java-friendly Builder rather than the positional
+            // constructor: PaymentSheet.Configuration is a Kotlin data class
+            // and its constructor's parameter order/types shift across
+            // Stripe SDK versions (this broke silently going from 20.26.0 to
+            // 23.5.0 - the 4th positional arg became AddressDetails instead
+            // of a nullable placeholder). The Builder is the stable surface
+            // Stripe documents for Java consumers.
+            PaymentSheet.Configuration configuration = new PaymentSheet.Configuration.Builder(companyName)
+                    .customer(customerConfig)
+                    .googlePay(googlePayConfig)
+                    .defaultBillingDetails(billingDetails)
+                    .build();
             paymentSheet.presentWithPaymentIntent(paymentIntent, configuration);
         } catch (Exception e) {
             resultMap.put("code", "2");
