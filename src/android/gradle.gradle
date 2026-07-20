@@ -3,3 +3,12 @@ dependencies {
   implementation 'com.stripe:stripe-android:23.5.0'
   implementation 'com.google.android.gms:play-services-wallet:19.1.0'
 }
+
+// stripe-android 23.5.0 pulls in Kotlin's modern kotlin-parcelize-runtime
+// (Kotlin 2.2.21), which duplicates classes with the deprecated
+// kotlin-android-extensions-runtime still pulled in transitively (observed
+// via play-services-wallet). Both provide the same kotlinx.android.parcel.*
+// classes, so drop the old one project-wide.
+configurations.all {
+  exclude group: 'org.jetbrains.kotlin', module: 'kotlin-android-extensions-runtime'
+}
