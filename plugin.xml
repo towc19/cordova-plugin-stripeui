@@ -67,7 +67,7 @@
         <source url="https://cdn.cocoapods.org/"/>
       </config>
       <pods use-frameworks="true">
-        <pod name="StripePaymentSheet" spec="~> 25.11"/>
+        <pod name="StripePaymentSheet" spec="~> 26.4"/>
       </pods>
     </podspec>
   </platform>
