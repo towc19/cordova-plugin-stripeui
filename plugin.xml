@@ -5,6 +5,13 @@
   <js-module name="StripeUIPlugin" src="www/StripeUIPlugin.js">
     <clobbers target="StripeUIPlugin"/>
   </js-module>
+  <!--
+    Custom URL scheme used by iOS PaymentSheet to return to the app after a
+    customer authenticates a redirect-based payment method (e.g. Pay by Bank).
+    Required for PaymentSheet to offer those methods at all - see
+    https://docs.stripe.com/payments/accept-a-payment?platform=ios
+  -->
+  <preference name="STRIPE_URL_SCHEME" default="stripecheckout" />
   <platform name="android">
     <config-file parent="/*" target="res/xml/config.xml">
       <feature name="StripeUIPlugin">
@@ -28,6 +35,30 @@
       <feature name="StripeUIPlugin">
         <param name="ios-package" value="StripeUIPlugin"/>
       </feature>
+      <!--
+        STRIPE_URL_SCHEME above is only a build-time plugin variable used for
+        $STRIPE_URL_SCHEME substitution in <config-file> blocks (e.g. the
+        Info.plist entry below) - declaring it does NOT add a runtime
+        <preference> to the app's own config.xml. StripeUIPlugin.swift reads
+        it at runtime via commandDelegate.settings, which only sees actual
+        <preference> elements in config.xml, so it has to be written out
+        explicitly here too.
+      -->
+      <preference name="STRIPE_URL_SCHEME" value="$STRIPE_URL_SCHEME" />
+    </config-file>
+    <config-file target="*-Info.plist" parent="CFBundleURLTypes">
+      <array>
+        <dict>
+          <key>CFBundleTypeRole</key>
+          <string>Editor</string>
+          <key>CFBundleURLName</key>
+          <string>com.stripe.stripeuiplugin</string>
+          <key>CFBundleURLSchemes</key>
+          <array>
+            <string>$STRIPE_URL_SCHEME</string>
+          </array>
+        </dict>
+      </array>
     </config-file>
     <source-file src="src/ios/StripeUIPlugin.swift" />
     <dependency id="cordova-plugin-add-swift-support" version="2.0.2"/>
@@ -36,7 +67,7 @@
         <source url="https://cdn.cocoapods.org/"/>
       </config>
       <pods use-frameworks="true">
-        <pod name="StripePaymentSheet" spec="~> 23"/>
+        <pod name="StripePaymentSheet" spec="~> 26.4"/>
       </pods>
     </podspec>
   </platform>

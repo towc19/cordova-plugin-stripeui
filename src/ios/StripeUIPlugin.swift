@@ -3,6 +3,20 @@ import StripePaymentSheet
 
 @objc(StripeUIPlugin) class StripeUIPlugin : CDVPlugin {
     var paymentSheet: PaymentSheet?
+
+    // CDVPlugin already declares handleOpenURL(_:) as an overridable
+    // lifecycle hook - Cordova's iOS runtime automatically invokes it on
+    // every plugin instance when the app is reopened via a URL, so no
+    // manual NotificationCenter subscription is needed (an earlier version
+    // of this method tried to self-subscribe, which collided with the
+    // framework's own method and failed to compile). Forward the callback
+    // to the Stripe SDK so it can complete redirect-based payment methods,
+    // e.g. Pay by Bank.
+    override func handleOpenURL(_ notification: Notification) {
+        guard let url = notification.object as? URL else { return }
+        StripeAPI.handleURLCallback(with: url)
+    }
+
     @objc(presentPaymentSheet:)
     func presentPaymentSheet(command: CDVInvokedUrlCommand){
         let paymentConfig = (command.argument(at: 0) ?? [String: Any]()) as? [String: Any] ?? [String: Any]()
@@ -34,6 +48,13 @@ import StripePaymentSheet
         }
         if mobilePayEnabled && appleMerchantId != "" && appleMerchantCountryCode != "" {
             configuration.applePay = .init(merchantId: appleMerchantId, merchantCountryCode: appleMerchantCountryCode)
+        }
+        // PaymentSheet hides redirect-based payment methods (e.g. Pay by
+        // Bank) unless a returnURL is set. STRIPE_URL_SCHEME is injected at
+        // build time via the plugin's Cordova preference of the same name.
+        let urlScheme = (self.commandDelegate.settings["stripe_url_scheme"] as? String) ?? ""
+        if urlScheme != "" {
+            configuration.returnURL = "\(urlScheme)://stripe-redirect"
         }
         // if !billingConfig.isEmpty {
         //     configuration.defaultBillingDetails.email = billingEmail

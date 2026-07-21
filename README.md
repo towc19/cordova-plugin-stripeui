@@ -26,6 +26,13 @@ ionic cordova plugin add https://github.com/gecsbernat/cordova-plugin-stripeui.g
 - Apple Merchant ID and Apple Merchant Country Code [Apple Pay](https://stripe.com/docs/payments/accept-a-payment?platform=ios&ui=payment-sheet#apple-pay).
 - Google Pay setup [Google Pay](https://stripe.com/docs/payments/accept-a-payment?platform=android&ui=payment-sheet#google-pay).
 
+## Redirect-based payment methods (iOS), e.g. Pay by Bank
+iOS PaymentSheet hides any redirect-based payment method (Pay by Bank, some bank redirects, etc.) unless a `returnURL` is configured, and the app must be able to catch iOS reopening it via a custom URL scheme. This plugin sets that up for you, but the host app must claim a scheme by overriding the `STRIPE_URL_SCHEME` preference (defaults to `stripecheckout`) in `config.xml`:
+```xml
+<preference name="STRIPE_URL_SCHEME" value="yourappname" />
+```
+Pick something unlikely to collide with other plugins/URL schemes already registered by the app. No Android-side configuration is required — Android's `PaymentSheet.Configuration` has no equivalent `returnUrl` setting.
+
 ## Backend
 - You should host the backend code on your server or in a firebase cloud function (See Sample backend).
 
